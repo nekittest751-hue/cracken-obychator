@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cracken Frontier · Real Trainer</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<style>
+:root{--bg:#090e19;--shell:#121c2e;--panel:#0d1524;--line:#2b3a54;--text:#f4f7fc;--muted:#94a1b6;--yellow:#ffd052;--green:#60e5a0;--blue:#61caff}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:radial-gradient(ellipse at 50% -20%,#2b3b5b,transparent 52%),#080d17;color:var(--text);font:14px/1.45 Inter,system-ui,Arial}
+button,input,select{font:inherit}button{cursor:pointer}.frame{max-width:1600px;margin:auto;border:1px solid #394963;background:var(--shell);box-shadow:0 24px 80px #0008}
+.nav{height:52px;background:#090f1a;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:8px}.brand{display:flex;gap:9px;align-items:center;padding-right:15px;margin-right:5px;border-right:1px solid #344057;height:100%;font-weight:900}.mark{width:28px;height:28px;border-radius:8px;background:var(--yellow);color:#182033;display:grid;place-items:center}.brand small{display:block;color:#9aa7bc;font-size:9px;letter-spacing:1px}.tab{height:100%;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#aeb9ca;font-weight:650}.tab.active{color:#fff;background:#172238;border-color:#70c8ff}.spacer{flex:1}.navstatus{font:11px ui-monospace,monospace;color:#9caabe}.navstatus i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#68798d;margin-right:7px}.navstatus i.on{background:#62e59d;box-shadow:0 0 9px #62e59d}
+.content{padding:16px;display:grid;grid-template-columns:minmax(400px,1.02fr) minmax(490px,1fr);gap:16px}.left{min-width:0}.terminal{border:1px solid #344355;background:#04090c;min-height:500px;display:flex;flex-direction:column}.termhead{height:42px;padding:0 14px;display:flex;gap:18px;align-items:center;border-bottom:1px solid #26333b;color:#9ab2a7;font:600 11px ui-monospace,monospace}.termhead .grade{color:#a5e8bd}.console{padding:14px;flex:1;min-height:300px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:9px}.line{font:12px/1.55 ui-monospace,monospace;color:#9db7aa;white-space:pre-wrap;overflow-wrap:anywhere}.line .prompt{color:#62e2a0}.line.user{color:#d9e7ff}.termform{display:flex;gap:8px;padding:10px 13px;border-top:1px solid #25313b}.termform input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#e8f4ec;font:12px ui-monospace,monospace}.termform button{background:#1b3c2b;color:#a9f6c1;border:1px solid #316449;padding:7px 12px}
+.mascotbar{background:#030607;border:1px solid #344355;border-top:0;min-height:190px;display:grid;grid-template-columns:155px 1fr;gap:14px;align-items:center;padding:12px 16px}.botstage{height:160px;display:grid;place-items:center}.bot{width:96px;height:100px;border-radius:22px 22px 26px 26px;background:linear-gradient(145deg,#c1ffd2,#68e5a0 68%,#42bd80);position:relative;box-shadow:0 0 30px #65e9a055,inset -8px -8px 0 #24945c30;animation:bob 3s ease-in-out infinite}.bot:before{content:"";position:absolute;left:15px;right:15px;top:17px;height:6px;border-radius:10px;background:#7770d8;box-shadow:0 0 0 4px #b1a6ff}.eyes{position:absolute;top:43px;left:23px;right:23px;display:flex;justify-content:space-between}.eyes i{width:12px;height:15px;border-radius:50%;background:#102b25}.mouth{position:absolute;left:40px;top:73px;width:17px;height:7px;border-bottom:3px solid #246d4c;border-radius:0 0 12px 12px}.arm{position:absolute;top:57px;width:13px;height:45px;border-radius:10px;background:#8bf0b1}.arm.l{left:-9px;transform:rotate(18deg)}.arm.r{right:-9px;transform:rotate(-18deg)}.leg{position:absolute;bottom:-24px;width:15px;height:29px;border-radius:10px;background:#65d997}.leg.l{left:21px}.leg.r{right:21px}
+.botcopy strong{font-size:18px}.botcopy p{font-size:11px;color:#93a69b;margin:4px 0 11px}.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0;background:#111b20;border:1px solid #34434a;padding:10px;color:#eef8f0;outline:0}.ask button{background:#3d4964;color:#fff;border:1px solid #596782;padding:9px 13px;font-weight:800;white-space:nowrap}
+.right{min-width:0;display:flex;flex-direction:column;gap:12px}.heading{display:flex;align-items:flex-end;justify-content:space-between}.kicker{font:700 11px ui-monospace,monospace;color:#9aa8bd;letter-spacing:1px}h1{font-size:35px;line-height:1;margin:7px 0 0;font-weight:950;letter-spacing:-1.6px;font-style:italic}.percent{font-size:37px;color:var(--yellow);font-weight:950}
+.scorecard,.settings,.bench{border:1px solid #2e3c56;border-radius:11px;background:linear-gradient(115deg,#101a2b,#0d1523);padding:14px 17px}.scorelabel{font:700 10px ui-monospace,monospace;color:#9ba8bb;letter-spacing:.8px}.scoremain{display:flex;align-items:center;justify-content:space-between}.bigscore{font-size:48px;font-weight:950;letter-spacing:-2px}.scorefoot{display:flex;justify-content:space-between;color:#9aa6b8;font-size:10px;gap:8px}.scorefoot b{color:var(--yellow)}
+.bars{display:flex;flex-direction:column;gap:8px}.barrow{display:grid;grid-template-columns:35px minmax(0,1fr) 48px;gap:10px;align-items:center}.ico{height:34px;width:35px;border-radius:8px;display:grid;place-items:center;color:#142033;font-weight:950}.barinfo{min-width:0}.barname{font-size:11px;font-weight:900;margin-bottom:4px}.track{height:14px;background:#080e19;border:1px solid #29364e;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;border-radius:99px;transition:width .25s}.val{text-align:right;font-size:17px;font-weight:950}.val small{display:block;color:#63e1a0;font-size:9px}
+.settings{padding:13px 15px}.sethead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.sethead strong{font-size:12px}.datasetstate{font-size:10px;color:#92a3b8}.setgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.field label{display:block;font-size:9px;color:#9aa8bc;margin-bottom:4px}.field input,.field select{width:100%;min-width:0;background:#0a1220;color:#fff;border:1px solid #33425c;border-radius:6px;padding:7px;font-size:11px}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:0;border-radius:6px;padding:9px 13px;font-size:11px;font-weight:850}.green{background:#39c979;color:#082317}.dark{background:#303d56;color:#fff;border:1px solid #4b5a76}.yellow{background:#f2c64c;color:#1b1b16}.btn:disabled{opacity:.4;cursor:not-allowed}.progress{height:7px;border-radius:99px;background:#28364c;overflow:hidden;margin-top:11px}.progress div{height:100%;width:0;background:linear-gradient(90deg,#4bc9ff,#63e6a1);transition:width .2s}.stats{display:flex;justify-content:space-between;gap:10px;color:#98a7bc;font:10px ui-monospace,monospace;margin-top:7px}
+.bench{padding:12px 15px}.benchhead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px}.benchhead strong{font-size:12px}.badge{border:1px solid #34445f;border-radius:5px;padding:3px 6px;font-size:9px;color:#9aabc4}.benchtext{font-size:10px;color:#8f9eb2;line-height:1.45}
+.footer{border-top:1px solid #2a3850;background:#0b1220;padding:9px 16px;color:#75839a;font-size:10px;display:flex;justify-content:space-between;gap:10px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:1020px){body{padding:10px}.content{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr}.heading,.scorecard,.bars,.settings,.bench{grid-column:1/-1}}
+@media(max-width:620px){body{padding:0}.frame{border-left:0;border-right:0}.nav{padding:0 7px;gap:0;overflow:auto}.brand{padding-right:8px}.tab{padding:0 9px;font-size:10px}.navstatus{display:none}.content{padding:9px;gap:10px}.terminal{min-height:440px}.console{min-height:270px;max-height:360px}.mascotbar{grid-template-columns:95px 1fr;padding:9px;gap:7px}.botstage{transform:scale(.8)}.ask{flex-direction:column}.ask button{width:100%}.right{display:flex}.heading h1{font-size:29px}.percent{font-size:30px}.setgrid{grid-template-columns:repeat(2,1fr)}.scorecard{padding:12px}.bigscore{font-size:41px}.footer{flex-direction:column}}
+
+/* FIT-TO-VIEWPORT: complete dashboard stays inside the viewport */
+html,body{height:100%;min-height:0}
+body{height:100dvh;min-height:0;overflow:hidden;padding:10px}
+.frame{height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden}
+.nav{flex:0 0 46px;min-height:46px}
+.content{flex:1;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:12px;padding:12px}
+.left,.right{min-height:0;overflow:hidden}
+.left{display:flex;flex-direction:column}
+.terminal{flex:1;min-height:0}
+.console{min-height:0;max-height:none}
+.mascotbar{flex:0 0 140px;min-height:140px;padding:7px 10px}
+.botstage{height:120px}
+.right{display:flex;flex-direction:column;gap:7px}
+.heading{flex:0 0 40px}.heading h1{font-size:29px}.percent{font-size:31px}
+.scorecard{flex:0 0 82px;padding:8px 12px}.bigscore{font-size:37px}
+.bars{gap:5px}.barrow{grid-template-columns:29px minmax(0,1fr) 40px;gap:6px}
+.ico{width:28px;height:26px}.barname{font-size:10px;margin-bottom:2px}.track{height:9px}
+.val{font-size:13px}.val small{font-size:8px}
+.settings{padding:8px 10px}.sethead{margin-bottom:5px}.setgrid{gap:5px}
+.field input,.field select{padding:5px}.actionrow{gap:5px;margin-top:6px}
+.btn{padding:7px 8px;font-size:9px}.progress{margin-top:7px}
+.stats{font-size:9px;margin-top:5px}.bench{flex:1;min-height:48px;overflow:hidden;padding:7px 10px}
+.benchtext{font-size:9px;line-height:1.25}.footer{flex:0 0 25px;min-height:25px;padding:4px 10px}
+@media(max-width:900px){
+ body{padding:0}.frame{height:100dvh;border:0}.nav{flex-basis:38px;min-height:38px;padding:0 5px}
+ .tab{padding:0 7px;font-size:9px}.brand{padding-right:6px;font-size:10px}.brand small{font-size:7px}
+ .content{padding:6px;gap:6px}.heading{flex-basis:33px}.heading h1{font-size:clamp(16px,3vw,23px)}
+ .kicker{font-size:8px}.percent{font-size:23px}.scorecard{flex-basis:68px;padding:6px 8px}
+ .scorelabel{font-size:8px}.bigscore{font-size:29px}.scorefoot{font-size:8px}
+ .barrow{grid-template-columns:22px minmax(0,1fr) 32px;gap:4px}.ico{width:21px;height:21px;font-size:9px}
+ .barname{font-size:8px}.track{height:7px}.val{font-size:10px}.val small{font-size:7px}
+ .mascotbar{flex-basis:105px;min-height:105px;grid-template-columns:72px 1fr;gap:4px;padding:3px}
+ .botstage{height:94px;transform:scale(.7)}.botcopy strong{font-size:12px}
+ .botcopy p{font-size:8px;margin:2px 0 4px}.ask{gap:4px}.ask input{padding:6px;font-size:9px}
+ .ask button{padding:5px;font-size:8px}.termhead{height:28px;flex:0 0 28px;padding:0 6px;gap:6px;font-size:8px}
+ .console{padding:7px;gap:4px}.line{font-size:8px}.termform{padding:5px}
+ .termform input,.termform button{font-size:8px}.settings{padding:6px}
+ .sethead strong{font-size:8px}.datasetstate{font-size:7px}.field label{font-size:7px}
+ .field input,.field select{font-size:8px;padding:3px}.btn{font-size:7px;padding:5px 4px}
+ .bench{padding:5px 7px}.benchhead strong{font-size:8px}.benchtext{font-size:7px}
+ .footer{font-size:7px;flex-basis:19px;min-height:19px;padding:3px 6px}
+}
+@media(max-width:620px){
+ .content{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);padding:4px;gap:4px}
+ .mascotbar{flex-basis:88px;min-height:88px;grid-template-columns:54px minmax(0,1fr);gap:2px;padding:2px}
+ .botstage{height:82px;transform:scale(.56)}.botcopy strong{font-size:10px}
+ .botcopy p{font-size:7px;line-height:1.15;margin:1px 0 3px}
+ .ask{flex-direction:column;gap:3px}.ask input,.ask button{width:100%;padding:4px;font-size:8px}
+ .right{gap:4px}.heading{flex-basis:27px}.heading h1{font-size:clamp(12px,4vw,18px)}
+ .percent{font-size:19px}.scorecard{flex-basis:57px;padding:4px 6px}
+ .bigscore{font-size:23px}.scorefoot span:first-child{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bars{gap:3px}.barrow{grid-template-columns:17px minmax(0,1fr) 25px;gap:3px}
+ .ico{width:17px;height:18px;font-size:8px}.barname{font-size:7px}.track{height:6px}
+ .val{font-size:9px}.val small{display:none}.settings{padding:4px}
+ .sethead{flex-direction:column;align-items:flex-start;gap:1px;margin-bottom:3px}
+ .setgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .field label{font-size:6px;margin-bottom:1px}.field input,.field select{padding:2px;font-size:7px}
+ .actionrow{gap:2px;margin-top:4px}.btn{padding:4px 3px;font-size:6px}
+ .progress{height:4px;margin-top:4px}.stats{font-size:6px;gap:2px}
+ .bench{min-height:39px;padding:4px}.benchhead{margin-bottom:1px}
+ .benchhead strong{font-size:7px}.badge{font-size:6px;padding:1px 3px}
+ .benchtext{font-size:6px;line-height:1.15}.footer{font-size:6px}
+}
+@media(max-height:650px){
+ .nav{flex-basis:32px;min-height:32px}.content{padding:4px}
+ .mascotbar{flex-basis:75px;min-height:75px}.botstage{height:67px}
+ .scorecard{flex-basis:50px}.right{gap:3px}.bars{gap:2px}
+ .settings{padding:4px}.bench{min-height:32px}.footer{display:none}
+}
+
+</style></head>
+<body><div class="frame">
+<header class="nav"><div class="brand"><div class="mark">C</div><div>CRACKEN<small>MODEL LAB</small></div></div><button class="tab">⌂ Home</button><button class="tab">▤ Datasets</button><button class="tab active">▣ Trainer</button><div class="spacer"></div><div class="navstatus"><i id="statusDot"></i><span id="statusText">ENGINE OFFLINE</span></div></header>
+<main class="content">
+<section class="left"><div class="terminal">
+<div class="termhead"><span>model: Cracken</span><span>gen 1</span><span class="grade" id="grade">grade —</span><span style="margin-left:auto;color:#ffd052">LIVE CHAT</span></div>
+<div class="console" id="console" aria-live="polite"><div class="line"><span class="prompt">&gt; </span>Cracken 1.0 runtime initialized.</div><div class="line"><span class="prompt">&gt; </span>Waiting for dataset import and model training.</div><div class="line"> </div><div class="line" style="color:#d8e6de">После обучения сообщения будут генерироваться реальными весами модели.</div></div>
+<form class="termform" id="termForm"><span style="color:#69dca0">&gt;</span><input id="termInput" placeholder="Напиши запрос для Cracken…" autocomplete="off"><button type="submit">SEND</button></form>
+</div><div class="mascotbar"><div class="botstage"><div class="bot"><div class="eyes"><i></i><i></i></div><div class="mouth"></div><span class="arm l"></span><span class="arm r"></span><span class="leg l"></span><span class="leg r"></span></div></div><div class="botcopy"><strong>Cracken <span style="color:#65e5a0">●</span></strong><p id="botStatus">Настоящий Transformer подключён. Загрузи датасет и начни обучение.</p><form class="ask" id="askForm"><input id="askInput" placeholder="Спроси что-нибудь у модели…" autocomplete="off"><button id="askBtn" type="submit" disabled>Ask Cracken ↗</button></form></div></div></section>
+<section class="right">
+<div class="heading"><div><div class="kicker">TRAINING &nbsp; GEN 1</div><h1>CRACKEN FRONTIER</h1></div><div class="percent" id="percent">0%</div></div>
+<div class="scorecard"><div class="scorelabel">BENCHMARK SCORE · LIVE EVALUATION</div><div class="scoremain"><div class="bigscore" id="overall">—</div><div style="font-size:11px;color:#92a2b8;text-align:right">6 skill areas<br><b style="color:#ffd052">real model output</b></div></div><div class="scorefoot"><span id="scoreNote">Запустите обучение, чтобы проверить модель</span><span>target: <b>100</b></span></div></div>
+<div class="bars">
+<div class="barrow"><div class="ico" style="background:#5cc9f7">▰</div><div class="barinfo"><div class="barname">TALK</div><div class="track"><div class="fill" id="f1" style="background:#3f9fca"></div></div></div><div class="val" id="v1">—<small>not tested</small></div></div>
+<div class="barrow"><div class="ico" style="background:#b18af7">✎</div><div class="barinfo"><div class="barname">HOMEWORK</div><div class="track"><div class="fill" id="f2" style="background:#8967bd"></div></div></div><div class="val" id="v2">—<small>not tested</small></div></div>
+<div class="barrow"><div class="ico" style="background:#59df9b">‹›</div><div class="barinfo"><div class="barname">CODE</div><div class="track"><div class="fill" id="f3" style="background:#399b70"></div></div></div><div class="val" id="v3">—<small>not tested</small></div></div>
+<div class="barrow"><div class="ico" style="background:#ff936e">▥</div><div class="barinfo"><div class="barname">READING</div><div class="track"><div class="fill" id="f4" style="background:#c16a4e"></div></div></div><div class="val" id="v4">—<small>not tested</small></div></div>
+<div class="barrow"><div class="ico" style="background:#ffd34e">☷</div><div class="barinfo"><div class="barname">PLANNING</div><div class="track"><div class="fill" id="f5" style="background:#b79835"></div></div></div><div class="val" id="v5">—<small>not tested</small></div></div>
+<div class="barrow"><div class="ico" style="background:#ec78bc">✦</div><div class="barinfo"><div class="barname">IDEAS</div><div class="track"><div class="fill" id="f6" style="background:#b24f8c"></div></div></div><div class="val" id="v6">—<small>not tested</small></div></div>
+</div>
+<div class="settings"><div class="sethead"><strong>TRAINING CONFIGURATION</strong><span class="datasetstate" id="datasetState">Datasets: loading…</span></div>
+<div class="setgrid"><div class="field"><label>CONTEXT</label><select id="context"><option>16</option><option selected>32</option><option>48</option><option>64</option></select></div><div class="field"><label>EMBEDDING</label><select id="embedding"><option>16</option><option selected>32</option><option>48</option><option>64</option></select></div><div class="field"><label>EPOCHS</label><input id="epochs" type="number" min="1" max="20" value="2"></div><div class="field"><label>SEQUENCES</label><input id="limit" type="number" min="16" max="1200" value="240"></div></div>
+<div class="actionrow"><button class="btn green" id="trainBtn" disabled>▶ TRAIN CRACKEN</button><button class="btn dark" id="stopBtn" disabled>STOP</button><button class="btn yellow" id="benchBtn" disabled>RUN BENCHMARK</button><button class="btn dark" id="exportBtn" disabled>EXPORT WEIGHTS</button><label class="btn dark" for="importFile">IMPORT WEIGHTS</label><input id="importFile" type="file" accept=".json" style="display:none"><label class="btn dark" for="dataFiles">LOAD JSONL</label><input id="dataFiles" type="file" accept=".jsonl,.txt" multiple style="display:none"></div>
+<div class="progress"><div id="progressBar"></div></div><div class="stats"><span id="phase">Waiting for datasets</span><span id="epoch">epoch —</span><span id="loss">loss —</span></div>
+</div>
+<div class="bench"><div class="benchhead"><strong>BENCHMARK REPORT</strong><span class="badge" id="benchBadge">NOT RUN</span></div><div class="benchtext" id="benchReport">Бенчмарк отправляет шесть разных заданий непосредственно обученной модели и оценивает совпадение с ожидаемыми ключевыми понятиями. Это простой автоматический smoke-test, а не независимый академический тест.</div></div>
+</section></main>
+<footer class="footer"><span>CRACKEN LAB / REAL TRAINING ENGINE · TENSORFLOW.JS</span><span>Character tokenizer · compact decoder Transformer · browser-side training</span></footer>
+</div>
+<script src="engine.js"></script>
+<script>
+const $=id=>document.getElementById(id), E=window.CrackenEngine;
+function log(s,cls=""){const el=document.createElement("div");el.className="line "+cls;const p=document.createElement("span");p.className="prompt";p.textContent="> ";el.append(p,document.createTextNode(s));$("console").append(el);$("console").scrollTop=$("console").scrollHeight;}
+function setStatus(s,online=false){$("statusText").textContent=s;$("statusDot").classList.toggle("on",online)}
+function updateData(){const n=E.state.texts.length;$("datasetState").textContent=n.toLocaleString("ru")+" text samples";$("trainBtn").disabled=n<2||E.state.busy;$("phase").textContent=n?"Datasets ready":"Waiting for datasets";setStatus(n?"DATA READY":"ENGINE READY",!!n)}
+async function loadBundled(){
+ try{await E.loadBundled(x=>{$("datasetState").textContent=x.rows.toLocaleString("ru")+" rows loaded";});log("Bundled datasets loaded: "+E.state.texts.length+" training texts.");updateData();}
+ catch(err){$("datasetState").textContent="Choose JSONL files";$("phase").textContent="Manual dataset import required";log(err.message);updateData();}
+}
+$("dataFiles").addEventListener("change",async e=>{try{await E.loadFiles(e.target.files,x=>log("Imported "+x.file+" · "+x.rows+" records"));updateData();}catch(err){log("Dataset error: "+err.message)}});
+$("trainBtn").addEventListener("click",async()=>{
+ if(E.state.busy)return;
+ $("trainBtn").disabled=true;$("stopBtn").disabled=false;$("benchBtn").disabled=true;$("askBtn").disabled=true;
+ $("botStatus").textContent="Cracken действительно обновляет веса Transformer.";setStatus("TRAINING",true);
+ try{
+  const result=await E.train({context:$("context").value,embedding:$("embedding").value,epochs:$("epochs").value,limit:$("limit").value,lr:.001},u=>{
+   if(u.type==="start"){log("Model initialized · "+u.params.toLocaleString()+" parameters · vocab "+u.vocab+" · sequences "+u.samples);$("phase").textContent="Training on real dataset";}
+   if(u.type==="step"){$("progressBar").style.width=Math.min(100,u.progress)+"%";$("percent").textContent=Math.floor(u.progress)+"%";$("epoch").textContent="epoch "+u.epoch+"/"+u.epochs;$("loss").textContent="loss "+u.loss.toFixed(4);}
+   if(u.type==="epoch")log("Epoch "+u.epoch+"/"+u.epochs+" · average loss "+u.loss.toFixed(5));
+   if(u.type==="done"||u.type==="stopped"){$("phase").textContent=u.type==="done"?"Training complete":"Training stopped";$("progressBar").style.width=u.progress+"%";$("percent").textContent=Math.floor(u.progress)+"%";}
+  });
+  $("exportBtn").disabled=false;$("benchBtn").disabled=false;$("askBtn").disabled=false;
+  $("botStatus").textContent="Обучение завершено. Чат и бенчмарк используют обученные веса.";
+  log((result.stopped?"Training stopped":"Training finished")+" · params "+result.params.toLocaleString()+" · loss "+Number(result.loss).toFixed(5));
+  setStatus("MODEL READY",true);
+ }catch(err){log("TRAINING ERROR: "+err.message);$("phase").textContent="Training error";setStatus("ERROR",false);}
+ finally{$("trainBtn").disabled=E.state.texts.length<2;$("stopBtn").disabled=true;}
+});
+$("stopBtn").addEventListener("click",()=>{E.stop();$("phase").textContent="Stopping after current batch…";});
+async function ask(text){
+ if(!text.trim())return;
+ log("YOU: "+text,"user");$("askBtn").disabled=true;
+ try{const answer=await E.generate(text,100);log("CRACKEN: "+answer);$("botStatus").textContent="Ответ сгенерирован текущими весами модели.";}
+ catch(err){log("INFERENCE ERROR: "+err.message);}
+ finally{$("askBtn").disabled=!E.state.net;}
+}
+$("termForm").addEventListener("submit",e=>{e.preventDefault();const v=$("termInput").value.trim();$("termInput").value="";ask(v)});
+$("askForm").addEventListener("submit",e=>{e.preventDefault();const v=$("askInput").value.trim();$("askInput").value="";ask(v)});
+const tests=[
+ {name:"TALK",prompt:"Привет! Объясни, что такое JavaScript.",keys:["javascript","язык","программ","веб"]},
+ {name:"HOMEWORK",prompt:"Объясни простыми словами, что такое алгоритм.",keys:["алгоритм","шаг","задач","последователь"]},
+ {name:"CODE",prompt:"Напиши пример JavaScript функции.",keys:["function","const","return","javascript"]},
+ {name:"READING",prompt:"Кратко объясни назначение HTML и CSS.",keys:["html","css","структур","стил"]},
+ {name:"PLANNING",prompt:"Составь план изучения программирования.",keys:["план","изуч","шаг","практик"]},
+ {name:"IDEAS",prompt:"Предложи идею небольшого проекта на JavaScript.",keys:["иде","проект","javascript","прилож"]},
+];
+$("benchBtn").addEventListener("click",async()=>{
+ $("benchBtn").disabled=true;$("benchBadge").textContent="RUNNING";$("benchReport").textContent="Модель получает тестовые запросы…";log("Benchmark started: 6 prompts.");
+ const scores=[];
+ try{
+  for(let i=0;i<tests.length;i++){
+   const t=tests[i],answer=(await E.generate(t.prompt,90)).toLowerCase();
+   const hits=t.keys.filter(k=>answer.includes(k.toLowerCase())).length;
+   const score=Math.round(hits/t.keys.length*100);scores.push(score);
+   $("v"+(i+1)).innerHTML=score+'<small>heuristic</small>';$("f"+(i+1)).style.width=score+"%";
+   log("BENCH "+t.name+": "+score+"/100 · "+answer.slice(0,150));
+  }
+  const total=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+  $("overall").textContent=total;$("scoreNote").textContent="6 prompts evaluated against keyword rubrics";$("benchBadge").textContent="COMPLETED";
+  $("benchReport").textContent="Итог: "+total+"/100. Баллы рассчитаны по наличию ключевых терминов в фактических ответах модели. Это грубая автоматическая эвристика: она не оценивает полноту, истинность или качество кода.";
+  $("grade").textContent="grade "+(total>=80?"B":total>=60?"C":total>=35?"D":"E");
+ }catch(err){$("benchReport").textContent="Ошибка бенчмарка: "+err.message;log("BENCHMARK ERROR: "+err.message);}
+ finally{$("benchBtn").disabled=false;}
+});
+$("exportBtn").addEventListener("click",async()=>{
+ try{const data=await E.exportCheckpoint(),url=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cracken-1.0-checkpoint.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);log("Checkpoint exported.");}
+ catch(err){log("EXPORT ERROR: "+err.message);}
+});
+$("importFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const r=await E.importCheckpoint(f);$("exportBtn").disabled=false;$("benchBtn").disabled=false;$("askBtn").disabled=false;$("phase").textContent="Checkpoint loaded";$("datasetState").textContent="Weights imported · vocab "+r.vocab;setStatus("MODEL READY",true);log("Checkpoint imported · "+r.params.toLocaleString()+" parameters.");}
+ catch(err){log("IMPORT ERROR: "+err.message);}
+});
+loadBundled();
+</script></body></html>
